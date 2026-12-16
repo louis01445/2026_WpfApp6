@@ -11,7 +11,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
             <RowDefinition Height="600*"/>
-            <RowDefinition Height="30"/>
+            <RowDefinition Height="100"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="250"/>
@@ -21,7 +21,7 @@
         <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Background="#FF4EB1FD">
             <Label Content="AQI空氣品質網址監測" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
             <TextBox x:Name="UrlTextBox" Height="30" Width="450" Margin="10, 0, 0, 0" TextAlignment="Left" VerticalContentAlignment="Center"/>
-            <Button x:Name="BtnUrl" Content="搜尋AQI" FontSize="14" FontWeight="Bold"  Height="30" Width="65" Margin="10, 0, 0, 0"/>
+            <Button x:Name="Btn_Url" Content="搜尋AQI" FontSize="14" FontWeight="Bold"  Height="30" Width="65" Margin="10, 0, 0, 0"/>
         </StackPanel>
         <Border Grid.Row="1" Margin="5" BorderBrush="#FF4EB1FD" BorderThickness="2">
             <DataGrid/>
@@ -35,7 +35,7 @@
                 <lvc:Axis Title="數值" FontSize="14"/>
             </lvc:CartesianChart.AxisX>
         </lvc:CartesianChart>
-        <StatusBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Background="red">
+        <StatusBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" BorderBrush="#FF54E4FF" BorderThickness="2" Margin="3" Background="#FFFFAFFF">
             <StatusBarItem>
                 <TextBlock x:Name="status_TextBloc" FontSize="14" />
             </StatusBarItem>
