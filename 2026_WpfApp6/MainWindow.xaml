@@ -1,0 +1,29 @@
+﻿<Window x:Class="_2026_WpfApp6.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:_2026_WpfApp6"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="600*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="5"/>
+            <ColumnDefinition Width="600*"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Background="#FF4EB1FD">
+            <Label Content="AQI空氣品質網址監測" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+            <TextBox x:Name="UrlTextBox" Height="30" Width="450" Margin="10, 0, 0, 0"/>
+            <Button x:Name="BtnUrl" Content="搜尋AQI" FontSize="14" FontWeight="Bold"  Height="30" Width="65" Margin="10, 0, 0, 0"/>
+        </StackPanel>
+        <Border Grid.Row="1" Margin="5" BorderBrush="#FF4EB1FD" BorderThickness="2">
+            
+        </Border>
+    </Grid>
+</Window>
