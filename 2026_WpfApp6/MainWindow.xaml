@@ -6,39 +6,127 @@
         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
         xmlns:local="clr-namespace:_2026_WpfApp6"
         mc:Ignorable="d"
-        Title="MainWindow" Height="550" Width="850">
+        Title="AQI空氣品質監測 ver3" Height="900" Width="1400"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="SingleBorderWindow"
+        ResizeMode="CanResize">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
-            <RowDefinition Height="600*"/>
-            <RowDefinition Height="100"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="32"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="380" MinWidth="200"/>
             <ColumnDefinition Width="5"/>
-            <ColumnDefinition Width="600*"/>
+            <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Background="#FF4EB1FD">
-            <Label Content="AQI空氣品質網址監測" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
-            <TextBox x:Name="UrlTextBox" Height="30" Width="450" Margin="10, 0, 0, 0" TextAlignment="Left" VerticalContentAlignment="Center"/>
-            <Button x:Name="Btn_Url" Content="搜尋AQI" FontSize="14" FontWeight="Bold"  Height="30" Width="65" Margin="10, 0, 0, 0"/>
-        </StackPanel>
-        <Border Grid.Row="1" Margin="5" BorderBrush="#FF4EB1FD" BorderThickness="2">
-            <DataGrid/>
+
+        <!-- 頂部網址與按鈕列 -->
+        <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Background="AliceBlue">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0" Content="AQI空氣品質監測網址" FontSize="16" FontWeight="Bold"
+                   VerticalAlignment="Center" Margin="20,0,10,0"/>
+            <TextBox x:Name="UrlTextBox" Grid.Column="1" Height="40" Margin="0,0,10,0"
+                     VerticalContentAlignment="Center" Padding="8,0,8,0" FontSize="13"/>
+            <Button x:Name="GetAqiButton" Grid.Column="2" Content="取得AQI" Width="110" Height="40"
+                    Margin="0,0,20,0" FontSize="16" FontWeight="Bold" Click="GetAqiButton_Click"/>
+        </Grid>
+
+        <!-- 左側：JSON 原始內容顯示區 -->
+        <Border Grid.Row="1" Grid.Column="0" Margin="4" BorderBrush="#FFD32F2F" BorderThickness="1">
+            <TextBox x:Name="ContentTextBox"
+                     Background="#FFF7F5EB"
+                     FontSize="14"
+                     FontFamily="Consolas"
+                     IsReadOnly="True"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto"
+                     TextWrapping="NoWrap"
+                     Padding="6"/>
         </Border>
-        <GridSplitter Grid.Row="1" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="RED"/>
-        <Border Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" BorderBrush="Red" BorderThickness="2" Margin="5">
-            <WrapPanel/>
-        </Border>
-        <lvc:CartesianChart x:Name="AqiChart" Grid.Column="2" Grid.Row="1" Margin="2" BorderBrush="Red" BorderThickness="2">
-            <lvc:CartesianChart.AxisX>
-                <lvc:Axis Title="數值" FontSize="14"/>
-            </lvc:CartesianChart.AxisX>
-        </lvc:CartesianChart>
-        <StatusBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" BorderBrush="#FF54E4FF" BorderThickness="2" Margin="3" Background="#FFFFAFFF">
+
+        <!-- 中間分隔線 -->
+        <GridSplitter Grid.Row="1" Grid.Column="1" Width="5"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      Background="LightGray"/>
+
+        <!-- 右側：上方圖表類型選擇 + 中間圖表 + 下方欄位勾選區 -->
+        <Grid Grid.Row="1" Grid.Column="2" Margin="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 新增：圖表類型選擇區 -->
+            <GroupBox Grid.Row="0" Header="選擇圖表呈現類型" FontSize="14" FontWeight="Bold"
+                      BorderBrush="#FF1976D2" Padding="6" Margin="0,0,0,6">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton Content="直條圖 (Column)" Tag="Column" IsChecked="True"
+                                 GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal"
+                                 Margin="8,2,18,2" Checked="ChartTypeRadioButton_Checked"/>
+                    <RadioButton Content="折線圖 (Line)" Tag="Line"
+                                 GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal"
+                                 Margin="0,2,18,2" Checked="ChartTypeRadioButton_Checked"/>
+                    <RadioButton Content="堆疊長條圖 (StackedColumn)" Tag="StackedColumn"
+                                 GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal"
+                                 Margin="0,2,18,2" Checked="ChartTypeRadioButton_Checked"/>
+                    <RadioButton Content="散佈圖 (Scatter)" Tag="Scatter"
+                                 GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal"
+                                 Margin="0,2,18,2" Checked="ChartTypeRadioButton_Checked"/>
+                </StackPanel>
+            </GroupBox>
+
+            <!-- LiveCharts 圖表 -->
+            <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" Margin="0,0,0,6">
+                <lvc:CartesianChart x:Name="AqiChart" LegendLocation="Top" Hoverable="True" Margin="6">
+                    <lvc:CartesianChart.AxisX>
+                        <lvc:Axis Title="測站" FontSize="14">
+                            <lvc:Axis.Separator>
+                                <lvc:Separator Step="1" IsEnabled="False"/>
+                            </lvc:Axis.Separator>
+                        </lvc:Axis>
+                    </lvc:CartesianChart.AxisX>
+                    <lvc:CartesianChart.AxisY>
+                        <lvc:Axis Title="數值" FontSize="14" MinValue="0"/>
+                    </lvc:CartesianChart.AxisY>
+                </lvc:CartesianChart>
+            </Border>
+
+            <!-- 下方：動態產生 CheckBox 的區域 -->
+            <GroupBox Grid.Row="2" Header="選擇要呈現的資料欄位（即時更新圖表）" FontSize="14" FontWeight="Bold"
+                      BorderBrush="#FF1976D2" Padding="6">
+                <WrapPanel x:Name="FieldWrapPanel" Orientation="Horizontal" Margin="4"/>
+            </GroupBox>
+        </Grid>
+
+        <!-- 底部 StatusBar -->
+        <StatusBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Background="#FFE0E0E0">
             <StatusBarItem>
-                <TextBlock x:Name="status_TextBloc" FontSize="14" />
+                <TextBlock x:Name="StatusTextBlock" Text="準備就緒，請點擊「取得AQI」開始讀取資料。" FontSize="13"/>
             </StatusBarItem>
         </StatusBar>
+
+        <!-- 資料讀取中的進度方塊覆蓋層 -->
+        <Grid x:Name="LoadingOverlay"
+              Grid.Row="0" Grid.RowSpan="3"
+              Grid.Column="0" Grid.ColumnSpan="3"
+              Background="#80000000"
+              Visibility="Collapsed">
+            <Border Width="280" Height="110" Background="White" CornerRadius="8"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    BorderBrush="#FF1976D2" BorderThickness="2" Padding="20">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="資料讀取中..." FontSize="16" FontWeight="Bold"
+                               HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                    <ProgressBar IsIndeterminate="True" Height="18" Foreground="#FF1976D2"/>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>
