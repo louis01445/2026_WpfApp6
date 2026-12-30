@@ -6,125 +6,329 @@
         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
         xmlns:local="clr-namespace:_2026_WpfApp6"
         mc:Ignorable="d"
-        Title="AQI空氣品質監測 ver3" Height="900" Width="1400"
+        Title="AQI臺南空氣品質監測專案" Height="900" Width="1744"
         WindowStartupLocation="CenterScreen"
         WindowStyle="SingleBorderWindow"
-        ResizeMode="CanResize">
+        ResizeMode="CanResize"
+        Background="{DynamicResource PageBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Arial, 標楷體">
+
+    <Window.Resources>
+        <!-- 亮色／暗色模式動態配色（預設亮色模式） -->
+        <SolidColorBrush x:Key="PageBgBrush" Color="#F1F5F9"/>
+        <SolidColorBrush x:Key="CardBgBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#CBD5E1"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A"/>
+        <SolidColorBrush x:Key="TextAccentBrush" Color="#0077B6"/>
+        <SolidColorBrush x:Key="InputBgBrush" Color="#F8FAFC"/>
+
+        <!-- 共用按鈕基礎樣式：手指游標 + 滑鼠移入平滑放大 -->
+        <Style x:Key="AnimatedButtonBase" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="#CBD5E1"/>
+                                <Setter Property="Foreground" Value="#64748B"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)"
+                                             To="1.06" Duration="0:0:0.12"/>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)"
+                                             To="1.06" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)"
+                                             To="1.0" Duration="0:0:0.12"/>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)"
+                                             To="1.0" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 藍色主按鈕（取得 JSON / CSV） -->
+        <Style x:Key="BlueActionButton" TargetType="Button" BasedOn="{StaticResource AnimatedButtonBase}">
+            <Setter Property="Background" Value="#0077B6"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#0096C7"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 深黑輔助按鈕（存檔 / 取消顯示 / 模式切換） -->
+        <Style x:Key="DarkActionButton" TargetType="Button" BasedOn="{StaticResource AnimatedButtonBase}">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#334155"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 卡片容器樣式 -->
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
+    </Window.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="80"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="32"/>
+            <RowDefinition Height="34"/>
         </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="380" MinWidth="200"/>
-            <ColumnDefinition Width="5"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
 
-        <!-- 頂部網址與按鈕列 -->
-        <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Background="AliceBlue">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <Label Grid.Column="0" Content="AQI空氣品質監測網址" FontSize="16" FontWeight="Bold"
-                   VerticalAlignment="Center" Margin="20,0,10,0"/>
-            <TextBox x:Name="UrlTextBox" Grid.Column="1" Height="40" Margin="0,0,10,0"
-                     VerticalContentAlignment="Center" Padding="8,0,8,0" FontSize="13"/>
-            <Button x:Name="GetAqiButton" Grid.Column="2" Content="取得AQI" Width="110" Height="40"
-                    Margin="0,0,20,0" FontSize="16" FontWeight="Bold" Click="GetAqiButton_Click"/>
-        </Grid>
+        <!-- 頂部：藍黑政府資料開放平臺風格標題、搜尋列與按鈕 -->
+        <Border Grid.Row="0" Background="#0F172A" BorderBrush="#0077B6" BorderThickness="0,0,0,3" Padding="20,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-        <!-- 左側：JSON 原始內容顯示區 -->
-        <Border Grid.Row="1" Grid.Column="0" Margin="4" BorderBrush="#FFD32F2F" BorderThickness="1">
-            <TextBox x:Name="ContentTextBox"
-                     Background="#FFF7F5EB"
-                     FontSize="14"
-                     FontFamily="Consolas"
-                     IsReadOnly="True"
-                     VerticalScrollBarVisibility="Auto"
-                     HorizontalScrollBarVisibility="Auto"
-                     TextWrapping="NoWrap"
-                     Padding="6"/>
+                <!-- 左側品牌標題 -->
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
+                    <TextBlock Text="台灣空氣品質開放資料平台" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="AQI DATA MONITOR · OPEN DATA" FontSize="11" Foreground="#38BDF8" Margin="0,2,0,0"/>
+                </StackPanel>
+
+                <!-- 中間：設定 API 網址按鈕（點擊彈出輸入視窗） -->
+                <Button x:Name="SetApiUrlButton" Grid.Column="1" Content="🔗 輸入 / 修改 API 網址" Height="40"
+                        Padding="18,0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,14,0"
+                        Style="{StaticResource DarkActionButton}" BorderBrush="#38BDF8" BorderThickness="1"
+                        Click="SetApiUrlButton_Click"/>
+
+                <!-- 亮色／暗色模式切換按鈕 -->
+                <Button x:Name="ThemeToggleButton" Grid.Column="2" Content="🌙 暗色模式" Width="118" Height="38"
+                        Margin="0,0,14,0" VerticalAlignment="Center"
+                        Style="{StaticResource DarkActionButton}" BorderBrush="#38BDF8" BorderThickness="1"
+                        Click="ThemeToggleButton_Click"/>
+
+                <!-- 右側 2x2 按鈕（上排藍、下排黑） -->
+                <UniformGrid Grid.Column="3" Rows="2" Columns="2" VerticalAlignment="Center">
+                    <Button x:Name="GetAqiButton_Json" Content="取得AQI-JSON" Width="136" Height="36"
+                            Margin="5" Style="{StaticResource BlueActionButton}" Click="GetAqiButton_JSON_Click"/>
+                    <Button x:Name="GetAqiButton_CSV" Content="取得AQI-CSV" Width="136" Height="36"
+                            Margin="5" Style="{StaticResource BlueActionButton}" Click="GetAqiButton_CSV_Click"/>
+                    <Button x:Name="SaveDataButton" Content="存檔" Width="136" Height="36"
+                            Margin="5" Style="{StaticResource DarkActionButton}" Click="SaveDataButton_Click"/>
+                    <Button x:Name="Canceldisplaybutton" Content="取消顯示" Width="136" Height="36"
+                            Margin="5" Style="{StaticResource DarkActionButton}" Click="Canceldisplaybutton_Click"/>
+                </UniformGrid>
+            </Grid>
         </Border>
 
-        <!-- 中間分隔線 -->
-        <GridSplitter Grid.Row="1" Grid.Column="1" Width="5"
-                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                      Background="LightGray"/>
+        <!-- 中間主區域：左側可滑出/滑入面板（測站地區 + 原始內容）+ 右側 LiveCharts 圖表 -->
+        <Grid Grid.Row="1" Margin="12,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftHostColumn" Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-        <!-- 右側：上方圖表類型選擇 + 中間圖表 + 下方欄位勾選區 -->
-        <Grid Grid.Row="1" Grid.Column="2" Margin="4">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+            <!-- 左側雙卡片容器（初始隱藏，載入 JSON/CSV 時滑出，取消顯示時滑入） -->
+            <Grid x:Name="LeftPanelsHost" Grid.Column="0" Width="0" Opacity="0" Visibility="Collapsed" ClipToBounds="True">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="LeftPanelsSlide" X="-50"/>
+                </Grid.RenderTransform>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" MinWidth="140"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*" MinWidth="180"/>
+                </Grid.ColumnDefinitions>
 
-            <!-- 新增：圖表類型選擇區 -->
-            <GroupBox Grid.Row="0" Header="選擇圖表呈現類型" FontSize="14" FontWeight="Bold"
-                      BorderBrush="#FF1976D2" Padding="6" Margin="0,0,0,6">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <RadioButton Content="直條圖 (Column)" Tag="Column" IsChecked="True"
-                                 GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal"
-                                 Margin="8,2,18,2" Checked="ChartTypeRadioButton_Checked"/>
-                    <RadioButton Content="折線圖 (Line)" Tag="Line"
-                                 GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal"
-                                 Margin="0,2,18,2" Checked="ChartTypeRadioButton_Checked"/>
-                    <RadioButton Content="堆疊長條圖 (StackedColumn)" Tag="StackedColumn"
-                                 GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal"
-                                 Margin="0,2,18,2" Checked="ChartTypeRadioButton_Checked"/>
-                    <RadioButton Content="散佈圖 (Scatter)" Tag="Scatter"
-                                 GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal"
-                                 Margin="0,2,18,2" Checked="ChartTypeRadioButton_Checked"/>
-                </StackPanel>
-            </GroupBox>
+                <!-- 左側欄：測站地區與測站地名 -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="10">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Expander Header="測站地區" IsExpanded="True" FontSize="16" FontWeight="Bold"
+                                      Foreground="{DynamicResource TextAccentBrush}" Cursor="Hand" Margin="0,0,0,8">
+                                <StackPanel x:Name="CountyFilterPanel" Margin="6,6,0,4"/>
+                            </Expander>
 
-            <!-- LiveCharts 圖表 -->
-            <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" Margin="0,0,0,6">
-                <lvc:CartesianChart x:Name="AqiChart" LegendLocation="Top" Hoverable="True" Margin="6">
-                    <lvc:CartesianChart.AxisX>
-                        <lvc:Axis Title="測站" FontSize="14">
-                            <lvc:Axis.Separator>
-                                <lvc:Separator Step="1" IsEnabled="False"/>
-                            </lvc:Axis.Separator>
-                        </lvc:Axis>
-                    </lvc:CartesianChart.AxisX>
-                    <lvc:CartesianChart.AxisY>
-                        <lvc:Axis Title="數值" FontSize="14" MinValue="0"/>
-                    </lvc:CartesianChart.AxisY>
-                </lvc:CartesianChart>
-            </Border>
+                            <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,4,0,8"/>
 
-            <!-- 下方：動態產生 CheckBox 的區域 -->
-            <GroupBox Grid.Row="2" Header="選擇要呈現的資料欄位（即時更新圖表）" FontSize="14" FontWeight="Bold"
-                      BorderBrush="#FF1976D2" Padding="6">
-                <WrapPanel x:Name="FieldWrapPanel" Orientation="Horizontal" Margin="4"/>
-            </GroupBox>
+                            <Expander Header="測站地名" IsExpanded="True" FontSize="16" FontWeight="Bold"
+                                      Foreground="{DynamicResource TextAccentBrush}" Cursor="Hand">
+                                <StackPanel x:Name="StationFilterPanel" Margin="6,6,0,4"/>
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- 測站地區與原始內容間的可拖曳分隔線 -->
+                <GridSplitter Grid.Column="1" Width="6"
+                              HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                              Background="Transparent" Cursor="SizeWE"/>
+
+                <!-- 中間欄：JSON / CSV 原始內容檢視區 -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="8">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="4,0,4,6" Margin="0,0,0,6">
+                            <TextBlock x:Name="ContentFormatHeader" Text="資料原始內容" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextAccentBrush}"/>
+                        </Border>
+                        <TextBox x:Name="ContentTextBox"
+                                 Background="{DynamicResource InputBgBrush}"
+                                 BorderThickness="0"
+                                 FontSize="13.5"
+                                 FontFamily="Arial, 標楷體"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 IsReadOnly="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"
+                                 TextWrapping="NoWrap"
+                                 Padding="6"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- 左側雙面板與右側圖表間的可拖曳分隔線 -->
+            <GridSplitter x:Name="RightSplitter" Grid.Column="1" Width="8" Visibility="Collapsed"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Background="Transparent" Cursor="SizeWE"/>
+
+            <!-- 右側欄：圖表類型與時間篩選 + LiveCharts 圖表 + 監測項目勾選 -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 右上卡片：圖表類型與日期時間篩選 -->
+                <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="12,8" Margin="0,0,0,8">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="圖表類型：" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextAccentBrush}"
+                                   VerticalAlignment="Center" Margin="0,4,8,4"/>
+                        <RadioButton Content="直條圖 (Column)" Tag="Column" IsChecked="True" Cursor="Hand"
+                                     GroupName="ChartTypeGroup" FontSize="15" Foreground="{DynamicResource TextPrimaryBrush}"
+                                     Margin="4,4,14,4" VerticalAlignment="Center" Checked="ChartTypeRadioButton_Checked"/>
+                        <RadioButton Content="折線圖 (Line)" Tag="Line" Cursor="Hand"
+                                     GroupName="ChartTypeGroup" FontSize="15" Foreground="{DynamicResource TextPrimaryBrush}"
+                                     Margin="0,4,14,4" VerticalAlignment="Center" Checked="ChartTypeRadioButton_Checked"/>
+                        <RadioButton Content="堆疊長條圖 (StackedColumn)" Tag="StackedColumn" Cursor="Hand"
+                                     GroupName="ChartTypeGroup" FontSize="15" Foreground="{DynamicResource TextPrimaryBrush}"
+                                     Margin="0,4,14,4" VerticalAlignment="Center" Checked="ChartTypeRadioButton_Checked"/>
+                        <RadioButton Content="散佈圖 (Scatter)" Tag="Scatter" Cursor="Hand"
+                                     GroupName="ChartTypeGroup" FontSize="15" Foreground="{DynamicResource TextPrimaryBrush}"
+                                     Margin="0,4,14,4" VerticalAlignment="Center" Checked="ChartTypeRadioButton_Checked"/>
+
+                        <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" Margin="4,2,12,2"/>
+
+                        <TextBlock Text="日期：" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextAccentBrush}"
+                                   VerticalAlignment="Center" Margin="0,4,6,4"/>
+                        <ComboBox x:Name="DateFilterComboBox" Width="125" Height="28" Cursor="Hand"
+                                  FontSize="13" VerticalContentAlignment="Center"
+                                  Margin="0,4,14,4" SelectionChanged="TimeFilterComboBox_SelectionChanged"/>
+
+                        <TextBlock Text="時間：" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextAccentBrush}"
+                                   VerticalAlignment="Center" Margin="0,4,6,4"/>
+                        <ComboBox x:Name="HourFilterComboBox" Width="100" Height="28" Cursor="Hand"
+                                  FontSize="13" VerticalContentAlignment="Center"
+                                  Margin="0,4,4,4" SelectionChanged="TimeFilterComboBox_SelectionChanged"/>
+                    </WrapPanel>
+                </Border>
+
+                <!-- 右中卡片：LiveCharts 圖表（未載入資料時由 ChartPlaceholder 遮蓋，確保圖表正常初始化與繪製） -->
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="8" Margin="0,0,0,8">
+                    <Grid>
+                        <lvc:CartesianChart x:Name="AqiChart" LegendLocation="Top" Hoverable="True"
+                                            DisableAnimations="True" Margin="4"
+                                            Foreground="{DynamicResource TextPrimaryBrush}">
+                            <lvc:CartesianChart.AxisX>
+                                <lvc:Axis Title="測站" FontSize="14">
+                                    <lvc:Axis.Separator>
+                                        <lvc:Separator Step="1" IsEnabled="False"/>
+                                    </lvc:Axis.Separator>
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisX>
+                            <lvc:CartesianChart.AxisY>
+                                <lvc:Axis Title="數值" FontSize="14" MinValue="0"/>
+                            </lvc:CartesianChart.AxisY>
+                        </lvc:CartesianChart>
+
+                        <Border x:Name="ChartPlaceholder" Background="{DynamicResource CardBgBrush}">
+                            <TextBlock Text="請先點擊「取得AQI-JSON」或「取得AQI-CSV」載入資料後顯示圖表"
+                                       FontSize="16" Foreground="#64748B"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- 右下卡片：動態產生監測項目 CheckBox -->
+                <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="12,8">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="選擇要呈現的資料欄位（即時更新圖表）"
+                                   FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextAccentBrush}" Margin="0,0,0,6"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="120">
+                            <WrapPanel x:Name="FieldWrapPanel" Orientation="Horizontal" Margin="2"/>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
         </Grid>
 
-        <!-- 底部 StatusBar -->
-        <StatusBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Background="#FFE0E0E0">
+        <!-- 底部深黑狀態列 -->
+        <StatusBar Grid.Row="2" Background="#0F172A" Foreground="#F8FAFC" Padding="12,0">
             <StatusBarItem>
-                <TextBlock x:Name="StatusTextBlock" Text="準備就緒，請點擊「取得AQI」開始讀取資料。" FontSize="13"/>
+                <TextBlock x:Name="StatusTextBlock" Text="準備就緒，請點擊「取得AQI-JSON」或「取得AQI-CSV」開始讀取資料。"
+                           FontSize="13" Foreground="#E2E8F0"/>
             </StatusBarItem>
         </StatusBar>
 
         <!-- 資料讀取中的進度方塊覆蓋層 -->
         <Grid x:Name="LoadingOverlay"
               Grid.Row="0" Grid.RowSpan="3"
-              Grid.Column="0" Grid.ColumnSpan="3"
-              Background="#80000000"
+              Background="#800F172A"
               Visibility="Collapsed">
-            <Border Width="280" Height="110" Background="White" CornerRadius="8"
+            <Border Width="280" Height="110" Background="{DynamicResource CardBgBrush}" CornerRadius="8"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                    BorderBrush="#FF1976D2" BorderThickness="2" Padding="20">
+                    BorderBrush="#0077B6" BorderThickness="2" Padding="20">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="資料讀取中..." FontSize="16" FontWeight="Bold"
+                    <TextBlock Text="資料讀取中..." FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                                HorizontalAlignment="Center" Margin="0,0,0,14"/>
-                    <ProgressBar IsIndeterminate="True" Height="18" Foreground="#FF1976D2"/>
+                    <ProgressBar IsIndeterminate="True" Height="16" Foreground="#0077B6"/>
                 </StackPanel>
             </Border>
         </Grid>
